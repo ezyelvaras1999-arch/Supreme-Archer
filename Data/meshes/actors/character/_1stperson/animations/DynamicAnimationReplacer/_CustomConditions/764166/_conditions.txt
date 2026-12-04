@@ -1,0 +1,2 @@
+ValueEqualTo("SupremeArcher.esp"|0x00000928, 1) AND
+IsActorBase("Skyrim.esm"|0x00000007)

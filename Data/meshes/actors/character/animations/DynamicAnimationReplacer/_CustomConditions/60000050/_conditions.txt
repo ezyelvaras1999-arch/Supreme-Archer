@@ -1,0 +1,2 @@
+IsEquippedLeftType(7) AND
+HasMagicEffect("Keytrace.esp"|0x801)

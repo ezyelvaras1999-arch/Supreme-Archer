@@ -1,0 +1,1 @@
+IsEquippedLeftType(7)

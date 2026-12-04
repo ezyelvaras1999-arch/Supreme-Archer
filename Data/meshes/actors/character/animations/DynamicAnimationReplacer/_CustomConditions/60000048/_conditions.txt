@@ -1,0 +1,2 @@
+IsEquippedLeftType(7) AND
+HasMagicEffect("SupremeArcher.esp"|0x00081C)
