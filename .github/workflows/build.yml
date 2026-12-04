@@ -1,0 +1,20 @@
+name: Empacotar Supreme Archer
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar formato LE (hkx 32 bits, nif LE, dds, pex)
+        run: python tools/check_data.py
+      - name: Criar zip
+        run: python tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SupremeArcher
+          path: dist/*.zip
