@@ -1,6 +1,5 @@
 name: Empacotar Supreme Archer
 on:
-  push:
   workflow_dispatch:
 jobs:
   package:
@@ -10,11 +9,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verificar formato LE (hkx 32 bits, nif LE, dds, pex)
-        run: python tools/check_data.py
+      - name: Verificar formato LE (hkx 32 bits, nif LE, dds, pex, json)
+        run: python tools/check_data.py SupremeArcher
       - name: Criar zip
-        run: python tools/package.py
+        run: python tools/package.py SupremeArcher
       - uses: actions/upload-artifact@v4
         with:
           name: SupremeArcher
-          path: dist/*.zip
+          path: dist/SupremeArcher_*.zip

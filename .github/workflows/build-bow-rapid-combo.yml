@@ -1,0 +1,19 @@
+name: Empacotar Bow Rapid Combo
+on:
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar formato LE (hkx 32 bits, nif LE, dds, pex, json, sem IED)
+        run: python tools/check_data.py BowRapidCombo
+      - name: Criar zip
+        run: python tools/package.py BowRapidCombo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BowRapidCombo
+          path: dist/BowRapidCombo_*.zip
