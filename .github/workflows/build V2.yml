@@ -1,0 +1,24 @@
+name: Empacotar mods
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [SupremeArcher, BowRapidCombo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar formato LE (hkx 32 bits, nif LE, dds, pex, json)
+        run: python tools/check_data.py ${{ matrix.mod }}
+      - name: Criar zip
+        run: python tools/package.py ${{ matrix.mod }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.mod }}
+          path: dist/*.zip
