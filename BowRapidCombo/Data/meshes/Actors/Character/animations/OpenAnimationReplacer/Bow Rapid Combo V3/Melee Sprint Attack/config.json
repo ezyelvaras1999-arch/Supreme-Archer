@@ -1,0 +1,19 @@
+{
+    "name": "Melee Sprint Attack",
+    "priority": 9901616,
+    "keepRandomResultsOnLoop": true,
+    "conditions": [
+        {
+            "condition": "IsEquippedType",
+            "requiredVersion": "1.0.0.0",
+            "Type": {
+                "value": 7.0
+            },
+            "Left hand": false
+        },
+        {
+            "condition": "IsSprinting",
+            "requiredVersion": "1.0.0.0"
+        }
+    ]
+}
