@@ -3,11 +3,12 @@
 # Uso: python tools/check_data.py [SupremeArcher|BowRapidCombo]
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mods import escolher
+from mods import MODS, escolher
 
 nome, root, _, sem_ied = escolher(sys.argv)
 erros = []
-n = {"hkx": 0, "nif": 0, "dds": 0, "pex": 0, "json": 0}
+sem_apply = MODS[nome]["sem_applyspell"]
+n = {"hkx": 0, "nif": 0, "dds": 0, "pex": 0, "json": 0, "ini": 0}
 for pasta, _, fich in os.walk(root):
     for f in fich:
         p = os.path.join(pasta, f); low = f.lower(); rel = os.path.relpath(p, root)
@@ -32,6 +33,12 @@ for pasta, _, fich in os.walk(root):
             except ValueError as e: erros.append("json invalido (%s): %s" % (e, rel))
             if sem_ied and "IED_GearNodePlacementHint" in txt:
                 erros.append("condicao IED (nao existe no LE; mover para Pendente_IED): " + rel)
+        elif low.endswith(".ini") and sem_apply:
+            n["ini"] += 1
+            for i, lin in enumerate(open(p, "rb").read().decode("latin-1").splitlines(), 1):
+                l = lin.strip().upper()
+                if l.startswith("$") and ("@APPLYSPELL" in l or "@UNAPPLYSPELL" in l):
+                    erros.append("%s:%d usa @APPLYSPELL/@UNAPPLYSPELL (crasha no Rhea; usar @CAST com duracao)" % (rel, i))
 print("Mod:", nome, "- verificados:", n)
 if erros:
     print("\n".join(" ERRO " + e for e in erros)); sys.exit(1)

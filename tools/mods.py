@@ -6,8 +6,8 @@ import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 MODS = {
-    "SupremeArcher": {"data": "Data", "version": "VERSION", "sem_ied": False},
-    "BowRapidCombo": {"data": "BowRapidCombo/Data", "version": "BowRapidCombo/VERSION", "sem_ied": True},
+    "SupremeArcher": {"data": "Data", "version": "VERSION", "sem_ied": False, "sem_applyspell": False},
+    "BowRapidCombo": {"data": "BowRapidCombo/Data", "version": "BowRapidCombo/VERSION", "sem_ied": True, "sem_applyspell": True},
 }
 
 def escolher(argv):
