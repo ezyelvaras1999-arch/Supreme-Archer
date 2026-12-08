@@ -1,50 +1,46 @@
-# Supreme Archer (LE) — v0.1.0
+# Bow Rapid Combo v3 - backport para Skyrim LE
 
-Backport para **Skyrim LE 1.9.32** de três mods de arco do SE, num único mod e num único plugin:
-
-| Origem (Nexus) | O que traz |
-|---|---|
-| BashToMcoPA (114590) | Idles de bash/zoom do arco ligados ao MCO |
-| MHW_bow (114608) | Arco estilo Monster Hunter World: disparos, flechas especiais, animações |
-| Bow_Charge_Plus (59124) | Disparo carregado, esquivas com arco, MCM |
-
-Plugin final: **SupremeArcher.esp** (substitui `BashToMcoPA.esp`, `MHWbow.esp` e `Bow Charge Plus.esp` — desativa/remove os três originais).
+Backport do mod de animações **Bow Rapid Combo v3** (Skyrim SE) para o Skyrim LE (32 bits).
+Vive no mesmo repositório do Supreme Archer e gera o seu próprio zip (`BowRapidCombo_vX.zip`).
+**Ainda não testado no jogo.**
 
 ## Requisitos (LE)
-SKSE 1.7.3, SkyUI (MCM), DAR + Themis (ou o teu runtime DAR), **Keytrace.esp**, **PayloadInterpreter (LE)**, MCO, TK Dodge (TUDM).
+- SKSE
+- Themis (lê as pastas OAR / `config.json`)
+- PayloadInterpreter LE
+- Leitor do `Keytrace.esp`
+- TrueDirectionalMovement LE (COEUS), usado pela esquiva (TK Dodge); a variável `807` do `TrueDirectionalMovement.esp` tem de existir
 
-## O que já está convertido (pasta `Data`)
-- ESP único, formato LE (versão de registo 43), 1 master (Skyrim.esm), 121 registos, sem IDs repetidos.
-- Scripts `.pex`: cabeçalho ajustado de Papyrus 3.2 (SE) para 3.1 (LE). Não há `.psc`, por isso não foram recompilados.
-- Condições DAR com o nome novo do plugin e IDs novos.
-- `SKSE/PayloadInterpreter/Config/SupremeArcher.ini` (era `MHWbow.ini`).
-- Texturas BC7 → DXT5 (o LE não lê BC7). Sons `.wav` iguais.
+## Usar em alternativa ao Supreme Archer
+Os dois mods mexem nas animações de arco. Por agora usa-se um **ou** o outro.
 
-## O que falta: converter (pasta `PARA_CONVERTER`)
-A pasta tem a **mesma estrutura** de `Data`, com os originais SE:
-- **94 animações `.hkx`** (64 → 32 bits). Já fazes isto com as outras.
-- **18 meshes `.nif`** (efeitos, flechas, explosões; stream 100 SE → 83 LE). Sem esta conversão os efeitos ficam invisíveis ou podem dar CTD. Experimenta Cathedral Assets Optimizer (modo Skyrim LE) ou Outfit Studio/NifSkope.
+## O que foi feito em relação à conversão LE inicial
+- Os 7 `.pex` passaram do cabeçalho SE (3.2) para o do LE (3.1).
+- Condições OAR: nenhuma foi convertida para DAR (o Themis lê OAR).
+- `IED_GearNodePlacementHint` (do Immersive Equipment Displays, que ainda não existe em LE) foi retirada das pastas `Rapid Shot 2` e `Rapid Shot 3`.
+- As 6 pastas **Belt Quiver** (aljava no cinto) saíram do pacote e estão em `Pendente_IED/` até o IED LE estar pronto.
+- Adicionado o `.ini` do PayloadInterpreter (`SKSE/PayloadInterpreter/Config/Bow Rapid Combo.ini`), igual ao do SE; os FormIDs do ESP mantêm-se.
+- O `HotKeySkill.esp` já não é master: o ESP não tem nenhum registo que o use.
+- A opção **Remove skill level** já vem aplicada (a pasta `Professional Skill` não verifica o nível). A esquiva **Archer Dodge** está incluída.
 
-Passos: converte cada ficheiro **no mesmo sítio**, depois copia o conteúdo de `PARA_CONVERTER` para dentro de `Data` (juntar pastas). `tools/check_data.py` (e o GitHub Actions) recusa o pacote se sobrar algum hkx 64 bits, nif SE ou textura BC7 dentro de `Data`.
+## v0.1.1: sem `@APPLYSPELL` / `@UNAPPLYSPELL`
+O Rhea crasha (CTD ao equipar o arco) ao executar `@UNAPPLYSPELL` no jogador, por isso este mod não os usa.
+- Os feitiços `Spell_Timing_Start` (0x83A), `Spell_Effect` (0x83B) e `Spell_Effect2` (0x83C) deixaram de ser habilidades permanentes e passaram a feitiços de uso único com duração própria (ESP), lançados por `@CAST` no `.ini`.
+- Durações: 1 s, 3 s e 3 s (a duração de um efeito é sempre em segundos inteiros; editável no xEdit, em Effects, no campo Duration de cada um dos 3 feitiços).
+- Diferenças em relação ao SE: a janela do Perfect Shot é de 1 s (era 0,3 s) e os marcadores podem ficar ligados até ao fim da duração depois de soltar o arco.
+- Os punhais (Hip/Weapon, 0x840/0x841) ficam sem o visual: as linhas `$Dagger_*` estão comentadas e a pasta OAR `Dagger unequip idle` está em `Pendente_Punhais/`. Os combos com o arco na mão não dependem deles.
+- `tools/check_data.py BowRapidCombo` falha se o `.ini` voltar a ter `@APPLYSPELL` ou `@UNAPPLYSPELL`.
 
-## Instalar
-Zip gerado pelo GitHub Actions (aba Actions → artifact `SupremeArcher`) → instalar no MO2. Ou zipar a pasta `Data` à mão.
+## Não incluído
+- **DKAF** (`IdleStop.json`): só existe para SE.
+- **InventoryInjector**: só dá um ícone de adaga no inventário.
+- **Spaghetti Western Compatibility Patch**: ESP alternativo (muda 2 registos IDLE); o ESP incluído é o principal.
 
-## Tabela de FormIDs (para referência)
-| Origem | FormIDs originais | Novos (no SupremeArcher.esp) |
-|---|---|---|
-| MHW_bow | 800–83A | **iguais** (800–83A) — por isso o `.ini` não mudou de IDs |
-| Bow Charge Plus | 800–83E | **+0x100** (900–93E) |
-| BashToMcoPA | 801, 802 | A01, A02 |
+## Estrutura
+- `Data/` - conteúdo que vai para o zip (instalar no MO2).
+- `Pendente_IED/Data/` - pastas OAR guardadas para quando houver IED LE (não entram no zip).
+- `Pendente_Punhais/Data/` - pasta OAR dos punhais, guardada até haver solução para o `@APPLYSPELL` (não entra no zip).
+- `VERSION` - versão do zip.
 
-Condições DAR e globais do Bow Charge Plus: `0x827 → 0x927`, `0x828 → 0x928`.
-
-## Riscos conhecidos (não testados no jogo)
-1. Registos `PROJ/EXPL/ARMO/ARMA/PERK/IMAD` foram só re-etiquetados para versão 43; os tamanhos batem com o formato LE, mas só o jogo confirma.
-2. `.pex` com cabeçalho alterado (3.2 → 3.1): se o Papyrus recusar, vê `Papyrus.0.log`; a solução seria recompilar com os `.psc`.
-3. Caminho do `.ini` do PayloadInterpreter: confirma que é onde a versão LE o lê (compara com outro mod teu que o use).
-4. Mods externos que testem `BashToMcoPA.esp`, `MHWbow.esp` ou `Bow Charge Plus.esp` pelo nome deixam de funcionar.
-
-## Ferramentas
-- `tools/merge_esp.py` — gerou o ESP a partir dos 3 originais (só precisa de Python).
-- `tools/check_data.py`, `tools/package.py`, `.github/workflows/build.yml`.
+O formato LE é verificado pelo GitHub Actions: `python tools/check_data.py BowRapidCombo`
+(hkx 32 bits, nif LE, dds sem DX10, pex LE, json válido e sem condições IED).
