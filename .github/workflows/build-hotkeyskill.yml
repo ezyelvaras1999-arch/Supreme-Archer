@@ -1,0 +1,21 @@
+name: Empacotar HotKeySkill
+on:
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extrair o zip base (Nemesis, interface, exemplos) para HotKeySkill/Data
+        run: python tools/extrair.py HotKeySkill
+      - name: Verificar formato LE (pex, dds, json, sem APPLYSPELL)
+        run: python tools/check_data.py HotKeySkill
+      - name: Criar zip
+        run: python tools/package.py HotKeySkill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HotKeySkill
+          path: dist/HotKeySkill_*.zip
