@@ -31,6 +31,8 @@ for pasta, _, fich in os.walk(root):
             txt = open(p, "rb").read().decode("utf-8-sig")
             try: json.loads(txt)
             except ValueError as e: erros.append("json invalido (%s): %s" % (e, rel))
+            if sem_apply and '"HasSpell"' in txt:
+                erros.append("condicao HasSpell depende de feiticos ligados por @APPLYSPELL (mover a pasta para Pendente_Punhais): " + rel)
             if sem_ied and "IED_GearNodePlacementHint" in txt:
                 erros.append("condicao IED (nao existe no LE; mover para Pendente_IED): " + rel)
         elif low.endswith(".ini") and sem_apply:
@@ -39,8 +41,8 @@ for pasta, _, fich in os.walk(root):
                 l = lin.strip().upper()
                 if l.startswith("$") and ("@APPLYSPELL" in l or "@UNAPPLYSPELL" in l):
                     erros.append("%s:%d usa @APPLYSPELL/@UNAPPLYSPELL (crasha no Rhea; usar @CAST com duracao)" % (rel, i))
-for e in MODS[nome]["esps"]:
-    if not os.path.isfile(os.path.join(root, e)): erros.append("falta o plugin " + e)
+for e in MODS[nome]["obrigatorios"]:
+    if not os.path.isfile(os.path.join(root, e)): erros.append("falta o ficheiro obrigatorio " + e + " (se vem de um zip, correr tools/extrair.py)")
 print("Mod:", nome, "- verificados:", n)
 if erros:
     print("\n".join(" ERRO " + e for e in erros)); sys.exit(1)
