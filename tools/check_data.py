@@ -39,6 +39,8 @@ for pasta, _, fich in os.walk(root):
                 l = lin.strip().upper()
                 if l.startswith("$") and ("@APPLYSPELL" in l or "@UNAPPLYSPELL" in l):
                     erros.append("%s:%d usa @APPLYSPELL/@UNAPPLYSPELL (crasha no Rhea; usar @CAST com duracao)" % (rel, i))
+for e in MODS[nome]["obrigatorios"]:
+    if not os.path.isfile(os.path.join(root, e)): erros.append("falta o ficheiro obrigatorio " + e + " (se vem de um zip, correr tools/extrair.py)")
 print("Mod:", nome, "- verificados:", n)
 if erros:
     print("\n".join(" ERRO " + e for e in erros)); sys.exit(1)
